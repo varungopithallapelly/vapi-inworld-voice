@@ -19,7 +19,8 @@ export default async function handler(req) {
 
   // Only Vapi (which knows the secret) may use this endpoint
   const secret = process.env.VAPI_SECRET;
-  if (secret && req.headers.get("x-vapi-secret") !== secret) {
+  const provided = req.headers.get("x-vapi-secret") || new URL(req.url).searchParams.get("key");
+  if (secret && provided !== secret) {
     return new Response("Unauthorized", { status: 401 });
   }
 
